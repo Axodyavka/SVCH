@@ -3,18 +3,13 @@ Write-Host "==========================================================" -Foregro
 Write-Host " ТЕСТ СЕТЕВОГО ВЗАИМОДЕЙСТВИЯ И ИЗОЛЯЦИИ " -ForegroundColor Yellow
 Write-Host "==========================================================" -ForegroundColor Yellow
 
-# Проверка 1: Доступность порта 5432 с хост-машины (должен быть закрыт)
-Write-Host "`n[1/2] Проверка изоляции СУБД с хост-машины (порт 5432)..." -ForegroundColor Cyan
-$tcpClient = New-Object System.Net.Sockets.TcpClient
-$asyncResult = $tcpClient.BeginConnect("127.0.0.1", 5432, $null, $null)
-$success = $asyncResult.AsyncWaitHandle.WaitOne(2000, $false)
-
-if ($success -and $tcpClient.Connected) {
-    $tcpClient.EndConnect($asyncResult)
-    $tcpClient.Close()
-    Write-Host "ВНИМАНИЕ: Порт 5432 доступен с хоста. Изоляция не абсолютна." -ForegroundColor Red
+# Проверка 1: Отсутствие проброса порта 5432 контейнера music_db на хост-машину
+Write-Host "`n[1/2] Проверка изоляции порта 5432 контейнера music_db (docker port music_db)..." -ForegroundColor Cyan
+$portMapping = docker port music_db
+if ([string]::IsNullOrWhiteSpace($portMapping)) {
+    Write-Host "УСПЕХ: Порт 5432 контейнера music_db НЕ проброшен на хост-машину (вывод docker port пуст)." -ForegroundColor Green
 } else {
-    Write-Host "УСПЕХ: Порт 5432 НЕДОСТУПЕН с хост-машины (прямой доступ заблокирован, порт не проброшен)." -ForegroundColor Green
+    Write-Host "ВНИМАНИЕ: Обнаружен проброс портов контейнера music_db: $portMapping" -ForegroundColor Red
 }
 
 # Проверка 2: Внутреннее сетевое взаимодействие между контейнерами

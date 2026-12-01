@@ -4,9 +4,9 @@ Write-Host " ТЕСТ ОТКАЗОУСТОЙЧИВОСТИ: СБОЙ И ВОСС
 Write-Host "==========================================================" -ForegroundColor Yellow
 
 # Шаг 1: Проверка исходного состояния
-Write-Host "`n[1/4] Проверка исходной работоспособности (GET http://localhost:3000/api/health)..." -ForegroundColor Cyan
+Write-Host "`n[1/4] Проверка исходной работоспособности (GET http://localhost:3000/health)..." -ForegroundColor Cyan
 try {
-    $res = Invoke-RestMethod -Uri "http://localhost:5000/health" -Method Get -TimeoutSec 5
+    $res = Invoke-RestMethod -Uri "http://localhost:3000/health" -Method Get -TimeoutSec 5
     Write-Host "Статус сервера: $($res.status), БД: $($res.database)" -ForegroundColor Green
 } catch {
     Write-Host "Предупреждение: бэкенд пока не ответил (или контейнеры не запущены). Попробуем проверить контейнеры." -ForegroundColor Yellow
@@ -21,7 +21,7 @@ Start-Sleep -Seconds 3
 # Шаг 3: Проверка реакции бэкенда на сбой СУБД
 Write-Host "`n[3/4] Проверка состояния приложения при выключенной СУБД..." -ForegroundColor Cyan
 try {
-    $errRes = Invoke-RestMethod -Uri "http://localhost:5000/health" -Method Get -TimeoutSec 5
+    $errRes = Invoke-RestMethod -Uri "http://localhost:3000/health" -Method Get -TimeoutSec 5
     Write-Host "Ответ: $($errRes | ConvertTo-Json)" -ForegroundColor Yellow
 } catch {
     Write-Host "Ожидаемый результат: сервер фиксирует сбой БД и возвращает код ошибки 503 Service Unavailable" -ForegroundColor Green
@@ -36,7 +36,7 @@ Write-Host "Ожидание инициализации PostgreSQL..."
 Start-Sleep -Seconds 6
 
 try {
-    $recoveryRes = Invoke-RestMethod -Uri "http://localhost:5000/health" -Method Get -TimeoutSec 10
+    $recoveryRes = Invoke-RestMethod -Uri "http://localhost:3000/health" -Method Get -TimeoutSec 10
     Write-Host "УСПЕХ! Приложение автоматически восстановило связь с БД: $($recoveryRes.database)" -ForegroundColor Green
 } catch {
     Write-Host "Ошибка при проверке восстановления: $($_.Exception.Message)" -ForegroundColor Red
