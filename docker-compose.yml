@@ -9,7 +9,7 @@ services:
     environment:
       POSTGRES_DB: ${DB_NAME:-music_platform}
       POSTGRES_USER: ${DB_USER:-postgres}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres_password}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required in .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./music_platform_dump.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
@@ -40,8 +40,8 @@ services:
       DB_PORT: 5432
       DB_NAME: ${DB_NAME:-music_platform}
       DB_USER: ${DB_USER:-postgres}
-      DB_PASSWORD: ${DB_PASSWORD:-postgres_password}
-      JWT_SECRET: ${JWT_SECRET:-super_secure_jwt_secret_key_2026}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required in .env}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required in .env}
       CLIENT_URL: ${CLIENT_URL:-http://localhost:3000}
     volumes:
       - uploads_data:/app/uploads
