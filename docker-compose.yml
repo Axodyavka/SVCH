@@ -43,6 +43,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required in .env}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required in .env}
       CLIENT_URL: ${CLIENT_URL:-http://localhost:3000}
+      PYTHON_PATH: python3
     volumes:
       - ./server/uploads:/app/uploads
     networks:
