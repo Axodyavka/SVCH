@@ -44,7 +44,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required in .env}
       CLIENT_URL: ${CLIENT_URL:-http://localhost:3000}
     volumes:
-      - uploads_data:/app/uploads
+      - ./server/uploads:/app/uploads
     networks:
       - app_network
     depends_on:
@@ -86,8 +86,6 @@ services:
 volumes:
   postgres_data:
     name: music_postgres_data
-  uploads_data:
-    name: music_uploads_data
 
 # ---------------------------------------------------------------
 # Isolated Bridge Network
